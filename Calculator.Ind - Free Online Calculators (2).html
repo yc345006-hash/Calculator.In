@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Calculator.Ind - 100+ Free Online Calculators</title>
+  <meta name="description" content="Calculator.Ind offers 100+ fast, accurate, free online calculators for Finance, Math, Fitness & Health, Date & Time, Unit Conversions, Education, and Everyday use." />
+  <style>
+    :root {
+      --navy: #003366;
+      --blue: #336699;
+      --blue-hover: #264d73;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #edf2f8;
+      --border: #c9d6e5;
+      --text: #0f172a;
+      --muted: #4b5c72;
+      --link: #004c99;
+      --btn-num: #dce7f5;
+      --btn-num-hover: #c5d7ee;
+      --btn-op: #ffffff;
+      --btn-op-hover: #eef3f9;
+      --shadow: 0 3px 12px rgba(0, 51, 102, 0.08);
+      --radius: 8px;
+    }
+    body.dark {
+      --navy: #001f3f;
+      --blue: #2563a8;
+      --blue-hover: #1d4f87;
+      --bg: #0c1420;
+      --surface: #141f30;
+      --surface-alt: #1b2a40;
+      --border: #2e415e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --link: #66b2ff;
+      --btn-num: #1f3554;
+      --btn-num-hover: #2a4770;
+      --btn-op: #172336;
+      --btn-op-hover: #22334d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Universal Touch-Friendly Button Reset */
+    button, .nav-btn, .calc-item, .pill, .chip {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Toast */
+    #toastBox {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+      pointer-events: none;
+    }
+
+    /* Sticky Header */
+    header {
+      background: var(--navy);
+      color: #fff;
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .header-inner {
+      max-width: 1080px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 4px; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      position: relative;
+    }
+    .icon-btn:active, .icon-btn:hover { background: rgba(255,255,255,0.16); }
+    .fav-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+    .brand-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      min-height: 44px;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-dot { color: #66b2ff; }
+
+    /* Drawer & Backdrop (strictly pointer-events: none when closed) */
+    .drawer-backdrop {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 1100;
+    }
+    .drawer-backdrop.open {
+      display: block;
+      pointer-events: auto;
+    }
+    .drawer {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      max-width: 85vw;
+      height: 100%;
+      background: var(--surface);
+      z-index: 1200;
+      overflow-y: auto;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.32);
+      flex-direction: column;
+    }
+    .drawer.open {
+      display: flex;
+      pointer-events: auto;
+    }
+    .drawer-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      min-height: 58px;
+    }
+    .drawer-section {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 12px 16px 4px;
+    }
+    .drawer-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--surface-alt);
+      color: var(--text);
+      min-height: 46px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .drawer-btn:hover, .drawer-btn:active {
+      background: var(--surface-alt);
+      color: var(--link);
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 12px 32px;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      max-width: 660px;
+      margin: 0 auto 14px;
+    }
+    .search-wrap input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px 10px 42px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--blue); }
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-results {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+      z-index: 950;
+    }
+    .search-results.open { display: block; }
+    .sr-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--surface-alt);
+      padding: 10px 14px;
+      min-height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+      font-size: 14px;
+      text-align: left;
+    }
+    .sr-btn:hover, .sr-btn:active { background: var(--surface-alt); }
+    .sr-cat {
+      font-size: 11px;
+      background: var(--surface-alt);
+      color: var(--link);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 18px;
+    }
+    .pill {
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* Basic & Scientific Calculator Widget */
+    .calc-widget {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto 20px;
+    }
+    .calc-tabs {
+      display: flex;
+      gap: 4px;
+      padding-left: 6px;
+    }
+    .calc-tab {
+      min-height: 44px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .calc-tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .calc-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .calc-screen {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      text-align: right;
+    }
+    .calc-preview {
+      font-size: 12px;
+      color: #cce5ff;
+      min-height: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-display {
+      font-size: 30px;
+      font-weight: 700;
+      min-height: 38px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .sci-row {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .sci-row.show { display: grid; }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .cbtn {
+      min-height: 46px;
+      padding: 8px 4px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--btn-op);
+      color: var(--text);
+    }
+    .cbtn:active { opacity: 0.85; transform: scale(0.97); }
+    .cbtn.num { background: var(--btn-num); }
+    .cbtn.eq { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .cbtn.sci { font-size: 13px; background: var(--surface-alt); color: var(--link); }
+
+    /* Quick Strip */
+    .quick-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .quick-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--blue);
+      margin: 0 0 10px;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--link);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .chip:active, .chip:hover {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Category Cards & Touch-Friendly Calculator Grid */
+    .home-heading {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 10px 0 14px;
+    }
+    body.dark .home-heading { color: #93c5fd; }
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .cat-head-btn {
+      width: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--blue));
+      color: #fff;
+      border: none;
+      min-height: 48px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 17px;
+      text-align: left;
+    }
+    .cat-count {
+      font-size: 12px;
+      background: rgba(255,255,255,0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .cat-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .calc-item {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--link);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .calc-item:hover, .calc-item:active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .calc-item::after {
+      content: "›";
+      font-size: 18px;
+      opacity: 0.7;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .bc-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--link);
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Tool Page */
+    .tool-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .tool-layout { grid-template-columns: 2fr 1fr; align-items: start; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .tool-header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--navy);
+    }
+    body.dark .tool-header h1 { color: #93c5fd; }
+    .tool-desc { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover, .btn-primary:active { background: var(--blue-hover); }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-fav.saved { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .err-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue);
+    }
+    .result-box.show { display: block; }
+    .res-primary {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    body.dark .res-primary { color: #93c5fd; }
+    .res-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .res-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .res-item span { display: block; color: var(--muted); font-size: 11px; }
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+    .disclaimer {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 13px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--navy);
+      color: #e2e8f0;
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 13px;
+      margin-top: auto;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .foot-btn {
+      background: transparent;
+      border: none;
+      color: #bfdbfe;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+    .foot-btn:hover, .foot-btn:active { background: rgba(255,255,255,0.12); color: #fff; }
+
+    #backTop {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 900;
+    }
+    #backTop.show { display: block; pointer-events: auto; }
+    @media (max-width: 520px) {
+      .cat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toastBox"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="h-left">
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu" onclick="window.toggleDrawer(true)">&#9776;</button>
+      <button type="button" class="brand-btn" data-route="#/home" onclick="window.nav('#/home')">
+        <span>Calculator<span class="brand-dot">.</span>Ind</span>
+      </button>
+    </div>
+    <div class="h-right">
+      <button type="button" class="icon-btn" title="Favorites" data-route="#/page/favorites" onclick="window.nav('#/page/favorites')">
+        &#9733;<span class="fav-badge" id="favBadge">0</span>
+      </button>
+      <button type="button" class="icon-btn" id="themeBtn" title="Dark/Light Mode" onclick="window.toggleTheme()">&#9790;</button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="window.toggleDrawer(false)"></div>
+<nav class="drawer" id="drawer" aria-label="Main Menu">
+  <div class="drawer-head">
+    <span>Calculator.Ind</span>
+    <button type="button" class="icon-btn" aria-label="Close Menu" onclick="window.toggleDrawer(false)">&times;</button>
+  </div>
+  <button type="button" class="drawer-btn" data-route="#/home" onclick="window.nav('#/home')">Home</button>
+  <button type="button" class="drawer-btn" data-route="#/page/favorites" onclick="window.nav('#/page/favorites')">Saved Favorites</button>
+  <button type="button" class="drawer-btn" data-route="#/page/history" onclick="window.nav('#/page/history')">Calculation History</button>
+  <div class="drawer-section">Categories</div>
+  <button type="button" class="drawer-btn" data-route="#/cat/Financial" onclick="window.nav('#/cat/Financial')">Financial Calculators</button>
+  <button type="button" class="drawer-btn" data-route="#/cat/Math" onclick="window.nav('#/cat/Math')">Math Calculators</button>
+  <button type="button" class="drawer-btn" data-route="#/cat/Fitness" onclick="window.nav('#/cat/Fitness')">Fitness &amp; Health</button>
+  <button type="button" class="drawer-btn" data-route="#/cat/DateTime" onclick="window.nav('#/cat/DateTime')">Date &amp; Time</button>
+  <button type="button" class="drawer-btn" data-route="#/cat/Conversion" onclick="window.nav('#/cat/Conversion')">Conversion Calculators</button>
+  <button type="button" class="drawer-btn" data-route="#/cat/Education" onclick="window.nav('#/cat/Education')">Education Calculators</button>
+  <button type="button" class="drawer-btn" data-route="#/cat/Everyday" onclick="window.nav('#/cat/Everyday')">Everyday Calculators</button>
+  <div class="drawer-section">Information</div>
+  <button type="button" class="drawer-btn" data-route="#/page/about" onclick="window.nav('#/page/about')">About Us</button>
+  <button type="button" class="drawer-btn" data-route="#/page/contact" onclick="window.nav('#/page/contact')">Contact Us</button>
+  <button type="button" class="drawer-btn" data-route="#/page/privacy" onclick="window.nav('#/page/privacy')">Privacy Policy</button>
+  <button type="button" class="drawer-btn" data-route="#/page/disclaimer" onclick="window.nav('#/page/disclaimer')">Disclaimer</button>
+  <button type="button" class="drawer-btn" data-route="#/page/terms" onclick="window.nav('#/page/terms')">Terms &amp; Conditions</button>
+</nav>
+
+<main>
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search 100+ calculators (EMI, SIP, GST, BMI, Age, Percentage...)" autocomplete="off" />
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div id="app"></div>
+</main>
+
+<footer>
+  <div class="footer-links">
+    <button type="button" class="foot-btn" data-route="#/home" onclick="window.nav('#/home')">Home</button>
+    <button type="button" class="foot-btn" data-route="#/page/favorites" onclick="window.nav('#/page/favorites')">Favorites</button>
+    <button type="button" class="foot-btn" data-route="#/page/history" onclick="window.nav('#/page/history')">History</button>
+    <button type="button" class="foot-btn" data-route="#/page/about" onclick="window.nav('#/page/about')">About Us</button>
+    <button type="button" class="foot-btn" data-route="#/page/contact" onclick="window.nav('#/page/contact')">Contact Us</button>
+    <button type="button" class="foot-btn" data-route="#/page/privacy" onclick="window.nav('#/page/privacy')">Privacy Policy</button>
+    <button type="button" class="foot-btn" data-route="#/page/disclaimer" onclick="window.nav('#/page/disclaimer')">Disclaimer</button>
+    <button type="button" class="foot-btn" data-route="#/page/terms" onclick="window.nav('#/page/terms')">Terms &amp; Conditions</button>
+  </div>
+  <div>&copy; 2026 <strong>Calculator.Ind</strong> &mdash; Free Online Calculators. All calculations run locally in your browser.</div>
+</footer>
+
+<button type="button" id="backTop" title="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+// ========= INTERNAL STATE (NO window.location.hash DEPENDENCY) =========
+let currentRoute = '#/home';
+let cExpr = '0', cPrev = '', cAns = 0, cMem = 0, cMode = 'basic', activeFilter = 'all';
+let lastResultText = '';
+
+const KEYS = { THEME: 'cind_theme', FAVS: 'cind_favs', RECENT: 'cind_recent', HIST: 'cind_history' };
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+function toast(msg) {
+  const box = document.getElementById('toastBox');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+window.copyText = function(txt) {
+  if (!txt) return;
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Result copied!'); } catch { toast('Copy failed'); }
+  document.body.removeChild(ta);
+};
+
+window.toggleTheme = function() {
+  document.body.classList.toggle('dark');
+  save(KEYS.THEME, document.body.classList.contains('dark') ? 'dark' : 'light');
+};
+
+window.toggleDrawer = function(open) {
+  const d = document.getElementById('drawer');
+  const b = document.getElementById('drawerBackdrop');
+  if (d) d.classList.toggle('open', !!open);
+  if (b) b.classList.toggle('open', !!open);
+};
+
+// ========= GLOBAL ROUTER =========
+window.nav = function(route) {
+  currentRoute = route || '#/home';
+  window.toggleDrawer(false);
+  const sr = document.getElementById('searchResults');
+  if (sr) sr.classList.remove('open');
+  renderRoute();
+  try { window.scrollTo(0, 0); } catch {}
+};
+
+// Formatting helpers
+const fmt = (n, d = 2) => (!isFinite(n) ? 'Undefined' : Number(n.toFixed(d)).toLocaleString('en-IN', { maximumFractionDigits: d }));
+const inr = (n) => '₹' + fmt(n, 2);
+const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) [a, b] = [b, a % b]; return a || 1; };
+const fact = (n) => { n = Math.floor(n); if (n < 0 || n > 170) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+
+// ========= 100+ CALCULATORS =========
+const CATEGORIES = [
+  { id: 'Financial', name: 'Financial' },
+  { id: 'Math', name: 'Math' },
+  { id: 'Fitness', name: 'Fitness & Health' },
+  { id: 'DateTime', name: 'Date & Time' },
+  { id: 'Conversion', name: 'Conversion' },
+  { id: 'Education', name: 'Education' },
+  { id: 'Everyday', name: 'Everyday' }
+];
+
+const CALCULATORS = [
+  // Financial (28)
+  { id:'emi', name:'EMI Calculator', cat:'Financial', mode:'emi', desc:'Calculate monthly EMI for Home, Car, or Personal loans.', formula:'EMI = [P × R × (1+R)^N] / [(1+R)^N − 1]' },
+  { id:'sip', name:'SIP Calculator', cat:'Financial', mode:'sip', desc:'Estimate mutual fund SIP maturity value and returns.', formula:'FV = P × [((1+i)^n − 1) / i] × (1+i)' },
+  { id:'gst', name:'GST Calculator', cat:'Financial', mode:'gst', desc:'Add or remove GST (5%, 12%, 18%, 28%) with CGST/SGST.', formula:'Add: Amt × (1+r/100) | Remove: Amt / (1+r/100)' },
+  { id:'income-tax', name:'Income Tax Calculator', cat:'Financial', mode:'tax', desc:'Estimate Indian Income Tax under New Regime slabs.', formula:'Slab-based tax + 4% Health & Education Cess.' },
+  { id:'mortgage', name:'Mortgage Calculator', cat:'Financial', mode:'emi', desc:'Estimate monthly home mortgage payment and total cost.', formula:'EMI = [P × R × (1+R)^N] / [(1+R)^N − 1]' },
+  { id:'loan', name:'Loan Calculator', cat:'Financial', mode:'emi', desc:'Calculate monthly loan EMI and total interest payable.', formula:'EMI = [P × R × (1+R)^N] / [(1+R)^N − 1]' },
+  { id:'auto-loan', name:'Auto Loan Calculator', cat:'Financial', mode:'emi', desc:'Calculate car or bike loan EMI and total repayment.', formula:'EMI = [P × R × (1+R)^N] / [(1+R)^N − 1]' },
+  { id:'fd', name:'FD Calculator', cat:'Financial', mode:'ci', desc:'Fixed Deposit maturity value estimator.', formula:'A = P × (1 + r)^t' },
+  { id:'rd', name:'RD Calculator', cat:'Financial', mode:'sip', desc:'Estimate Recurring Deposit maturity amount.', formula:'Compound monthly recurring deposit formula.' },
+  { id:'simple-interest', name:'Simple Interest Calculator', cat:'Financial', mode:'si', desc:'Fast simple interest calculator.', formula:'SI = (P × R × T) / 100' },
+  { id:'compound-interest', name:'Compound Interest Calculator', cat:'Financial', mode:'ci', desc:'Calculate annual compound interest accurately.', formula:'A = P × (1 + r)^t' },
+  { id:'interest', name:'Interest Calculator', cat:'Financial', mode:'ci', desc:'Compute compound interest growth over time.', formula:'A = P × (1 + r)^t' },
+  { id:'payment', name:'Payment Calculator', cat:'Financial', mode:'emi', desc:'Find fixed monthly payments for any loan.', formula:'EMI = [P × R × (1+R)^N] / [(1+R)^N − 1]' },
+  { id:'retirement', name:'Retirement Calculator', cat:'Financial', mode:'sip', desc:'Project your retirement corpus from monthly savings.', formula:'FV = P × [((1+i)^n − 1) / i] × (1+i)' },
+  { id:'amortization', name:'Amortization Calculator', cat:'Financial', mode:'emi', desc:'Calculate monthly principal & interest loan payment.', formula:'Standard amortizing loan schedule formula.' },
+  { id:'investment', name:'Investment Calculator', cat:'Financial', mode:'sip', desc:'Estimate future value of regular monthly investments.', formula:'FV = P × [((1+i)^n − 1) / i] × (1+i)' },
+  { id:'inflation', name:'Inflation Calculator', cat:'Financial', mode:'ci', desc:'See how inflation affects future cost of money.', formula:'Future Cost = Present × (1 + r)^t' },
+  { id:'finance', name:'Finance Calculator', cat:'Financial', mode:'ci', desc:'Time value of money compound growth calculator.', formula:'FV = PV × (1 + r)^t' },
+  { id:'salary', name:'Salary Calculator', cat:'Financial', mode:'salary', desc:'Convert annual CTC into monthly, weekly, and daily pay.', formula:'Monthly = CTC/12 | Weekly = CTC/52' },
+  { id:'interest-rate', name:'Interest Rate Calculator', cat:'Financial', mode:'rate', desc:'Estimate effective simple annual interest rate.', formula:'R = (SI × 100) / (P × T)' },
+  { id:'sales-tax', name:'Sales Tax Calculator', cat:'Financial', mode:'gst', desc:'Add or remove sales tax from any price.', formula:'Total = Price × (1 + Tax%/100)' },
+  { id:'credit-card', name:'Credit Card Calculator', cat:'Financial', mode:'emi', desc:'Estimate monthly payoff for credit card balance.', formula:'Amortizing payoff based on APR & tenure.' },
+  { id:'savings', name:'Savings Calculator', cat:'Financial', mode:'sip', desc:'See how regular monthly savings grow over time.', formula:'FV = P × [((1+i)^n − 1) / i] × (1+i)' },
+  { id:'net-worth', name:'Net Worth Calculator', cat:'Financial', mode:'networth', desc:'Calculate personal net worth (Assets − Liabilities).', formula:'Net Worth = Assets − Liabilities' },
+  { id:'currency', name:'Currency Calculator', cat:'Financial', mode:'currency', desc:'Convert INR, USD, EUR, GBP, AED using reference rates.', formula:'Converted = (Amt / Rate_From) × Rate_To' },
+  { id:'profit-margin', name:'Profit Margin Calculator', cat:'Financial', mode:'margin', desc:'Find profit, profit margin %, and markup %.', formula:'Margin = (Sell − Cost) / Sell × 100' },
+  { id:'discount', name:'Discount Calculator', cat:'Financial', mode:'discount', desc:'Calculate discount savings and final price.', formula:'Final = Price × (1 − Discount%/100)' },
+  { id:'break-even', name:'Break-Even Calculator', cat:'Financial', mode:'breakeven', desc:'Find units needed to cover fixed costs.', formula:'Units = Fixed Cost / (Sell Price − Variable Cost)' },
+
+  // Math (31)
+  { id:'percentage', name:'Percentage Calculator', cat:'Math', mode:'percent', desc:'Find X% of Y instantly.', formula:'Result = (X / 100) × Y' },
+  { id:'fraction', name:'Fraction Calculator', cat:'Math', mode:'fraction', desc:'Add, subtract, multiply, or divide two fractions.', formula:'Cross-multiply and simplify by GCD.' },
+  { id:'average', name:'Average Calculator', cat:'Math', mode:'stats', desc:'Find average (mean), sum, min, and max.', formula:'Mean = Sum / Count' },
+  { id:'std-dev', name:'Standard Deviation Calculator', cat:'Math', mode:'stats', desc:'Find mean, variance, and standard deviation.', formula:'σ = √[ Σ(xᵢ − μ)² / N ]' },
+  { id:'ratio', name:'Ratio Calculator', cat:'Math', mode:'ratio', desc:'Simplify any ratio A : B to lowest terms.', formula:'Divide A and B by GCD(A, B).' },
+  { id:'proportion', name:'Proportion Calculator', cat:'Math', mode:'proportion', desc:'Solve A / B = C / X for X.', formula:'X = (B × C) / A' },
+  { id:'lcm', name:'LCM Calculator', cat:'Math', mode:'lcm', desc:'Find Least Common Multiple of two numbers.', formula:'LCM = |a × b| / GCD(a, b)' },
+  { id:'hcf', name:'HCF Calculator', cat:'Math', mode:'gcd', desc:'Find Highest Common Factor of two numbers.', formula:'Euclidean GCD algorithm.' },
+  { id:'gcd', name:'GCD Calculator', cat:'Math', mode:'gcd', desc:'Find Greatest Common Divisor of two integers.', formula:'Euclidean GCD algorithm.' },
+  { id:'prime', name:'Prime Number Calculator', cat:'Math', mode:'prime', desc:'Check if a number is prime or composite.', formula:'Trial division up to √n.' },
+  { id:'sqrt', name:'Square Root Calculator', cat:'Math', mode:'sqrt', desc:'Compute the square root (√x).', formula:'Result = √x' },
+  { id:'cbrt', name:'Cube Root Calculator', cat:'Math', mode:'cbrt', desc:'Compute the cube root (∛x).', formula:'Result = x^(1/3)' },
+  { id:'exponent', name:'Exponent Calculator', cat:'Math', mode:'pow', desc:'Calculate base raised to any exponent (xʸ).', formula:'Result = Base ^ Exponent' },
+  { id:'logarithm', name:'Logarithm Calculator', cat:'Math', mode:'log', desc:'Compute log₁₀(x) and natural log ln(x).', formula:'log₁₀(x) & ln(x)' },
+  { id:'algebra', name:'Algebra Calculator', cat:'Math', mode:'linear', desc:'Solve linear equation ax + b = c.', formula:'x = (c − b) / a' },
+  { id:'quadratic', name:'Quadratic Equation Calculator', cat:'Math', mode:'quad', desc:'Solve ax² + bx + c = 0 for real roots.', formula:'x = (−b ± √(b² − 4ac)) / 2a' },
+  { id:'matrix', name:'Matrix Calculator', cat:'Math', mode:'matrix', desc:'Compute determinant of a 2×2 matrix.', formula:'det = ad − bc' },
+  { id:'probability', name:'Probability Calculator', cat:'Math', mode:'prob', desc:'Calculate event probability.', formula:'P(A) = Favorable / Total' },
+  { id:'permutation', name:'Permutation Calculator', cat:'Math', mode:'perm', desc:'Calculate permutations (nPr).', formula:'nPr = n! / (n − r)!' },
+  { id:'combination', name:'Combination Calculator', cat:'Math', mode:'comb', desc:'Calculate combinations (nCr).', formula:'nCr = n! / (r! × (n − r)!)' },
+  { id:'statistics', name:'Statistics Calculator', cat:'Math', mode:'stats', desc:'Count, sum, mean, min, max & std deviation.', formula:'Descriptive statistics summary.' },
+  { id:'triangle', name:'Triangle Calculator', cat:'Math', mode:'triangle', desc:'Calculate triangle area from base and height.', formula:'Area = ½ × Base × Height' },
+  { id:'area', name:'Area Calculator', cat:'Math', mode:'area', desc:'Calculate rectangle area (L × W).', formula:'Area = Length × Width' },
+  { id:'volume', name:'Volume Calculator', cat:'Math', mode:'volume', desc:'Calculate cuboid volume (L × W × H).', formula:'Volume = L × W × H' },
+  { id:'surface-area', name:'Surface Area Calculator', cat:'Math', mode:'surfarea', desc:'Calculate total surface area of a cuboid.', formula:'SA = 2(lw + lh + wh)' },
+  { id:'rounding', name:'Rounding Calculator', cat:'Math', mode:'round', desc:'Round a number to fixed decimal places.', formula:'Standard rounding.' },
+  { id:'factorial', name:'Factorial Calculator', cat:'Math', mode:'fact', desc:'Compute factorial n! for non-negative integers.', formula:'n! = n × (n−1) × ... × 1' },
+  { id:'sequence', name:'Number Sequence Calculator', cat:'Math', mode:'seq', desc:'Generate Arithmetic Progression (AP) terms.', formula:'aₙ = a + (n−1)d' },
+  { id:'random-number', name:'Random Number Generator', cat:'Math', mode:'random', desc:'Generate a random integer between Min and Max.', formula:'floor(random() × (Max − Min + 1)) + Min' },
+  { id:'basic', name:'Basic Calculator', cat:'Math', mode:'expr', desc:'Quick arithmetic expression evaluator.', formula:'Standard BODMAS order of operations.' },
+  { id:'scientific', name:'Scientific Calculator', cat:'Math', mode:'expr', desc:'Evaluate math expressions with powers and functions.', formula:'Supports +, -, *, /, Math.sqrt(), Math.pow()' },
+
+  // Fitness & Health (12)
+  { id:'bmi', name:'BMI Calculator', cat:'Fitness', mode:'bmi', health:true, desc:'Calculate Body Mass Index and category.', formula:'BMI = Weight (kg) / Height (m)²' },
+  { id:'calorie', name:'Calorie Calculator', cat:'Fitness', mode:'bmr', health:true, desc:'Estimate daily calorie needs (BMR & TDEE).', formula:'Mifflin-St Jeor Equation.' },
+  { id:'bmr', name:'BMR Calculator', cat:'Fitness', mode:'bmr', health:true, desc:'Calculate Basal Metabolic Rate.', formula:'10W + 6.25H − 5A + s' },
+  { id:'tdee', name:'TDEE Calculator', cat:'Fitness', mode:'bmr', health:true, desc:'Total Daily Energy Expenditure estimate.', formula:'TDEE = BMR × Activity Factor' },
+  { id:'body-fat', name:'Body Fat Calculator', cat:'Fitness', mode:'bmi', health:true, desc:'BMI-based screening estimate.', formula:'BMI screening indicator.' },
+  { id:'ideal-weight', name:'Ideal Weight Calculator', cat:'Fitness', mode:'idealwt', health:true, desc:'Estimate healthy BMI 18.5–24.9 weight range.', formula:'Weight = BMI × Height(m)²' },
+  { id:'water-intake', name:'Water Intake Calculator', cat:'Fitness', mode:'water', health:true, desc:'Estimate daily water intake in litres.', formula:'Litres ≈ Weight (kg) × 0.033' },
+  { id:'protein-intake', name:'Protein Intake Calculator', cat:'Fitness', mode:'protein', health:true, desc:'Estimate daily protein range in grams.', formula:'0.8g to 1.6g per kg body weight.' },
+  { id:'health-age', name:'Age Calculator', cat:'Fitness', mode:'age', health:true, desc:'Exact chronological age in years, months, days.', formula:'Current Date − Date of Birth.' },
+  { id:'pregnancy', name:'Pregnancy Due Date Calculator', cat:'Fitness', mode:'pregnancy', health:true, desc:'Estimate due date by adding 280 days to LMP.', formula:'Due Date = LMP + 280 days.' },
+  { id:'sleep', name:'Sleep Calculator', cat:'Fitness', mode:'sleep', health:true, desc:'Find optimal wake-up times by 90-min sleep cycles.', formula:'Bedtime + (4, 5, or 6 × 90 mins).' },
+  { id:'pace', name:'Pace Calculator', cat:'Fitness', mode:'pace', health:true, desc:'Calculate running or walking pace per km.', formula:'Pace = Minutes / Distance (km)' },
+
+  // Date & Time (12)
+  { id:'age', name:'Age Calculator', cat:'DateTime', mode:'age', desc:'Calculate exact age in years, months, and days.', formula:'Elapsed calendar time since DOB.' },
+  { id:'date-diff', name:'Date Difference Calculator', cat:'DateTime', mode:'datediff', desc:'Count total days between two dates.', formula:'|Date2 − Date1| in days' },
+  { id:'date-calc', name:'Date Calculator', cat:'DateTime', mode:'dateadd', desc:'Add or subtract days from a date.', formula:'Target = Start Date ± Days' },
+  { id:'time-calc', name:'Time Calculator', cat:'DateTime', mode:'timediff', desc:'Find duration between start and end times.', formula:'End Time − Start Time' },
+  { id:'time-duration', name:'Time Duration Calculator', cat:'DateTime', mode:'timediff', desc:'Measure elapsed hours and minutes.', formula:'End Time − Start Time' },
+  { id:'days-between', name:'Days Between Dates', cat:'DateTime', mode:'datediff', desc:'Quickly count calendar days separating two dates.', formula:'|Date2 − Date1| / 86400000' },
+  { id:'business-days', name:'Business Days Calculator', cat:'DateTime', mode:'busdays', desc:'Count weekdays (Mon–Fri) between two dates.', formula:'Excludes Saturdays and Sundays.' },
+  { id:'working-days', name:'Working Days Calculator', cat:'DateTime', mode:'busdays', desc:'Count working days excluding weekends.', formula:'Excludes Saturdays and Sundays.' },
+  { id:'countdown', name:'Countdown Calculator', cat:'DateTime', mode:'countdown', desc:'Count days remaining until a target date.', formula:'Target Date − Today' },
+  { id:'birthday', name:'Birthday Calculator', cat:'DateTime', mode:'age', desc:'See exact age from your birthday.', formula:'Current Date − Birth Date' },
+  { id:'week-number', name:'Week Number Calculator', cat:'DateTime', mode:'weeknum', desc:'Find week number of the year for any date.', formula:'Day of Year ÷ 7' },
+  { id:'calendar', name:'Calendar Calculator', cat:'DateTime', mode:'dateadd', desc:'Shift any calendar date forward or backward.', formula:'Start Date ± Days' },
+
+  // Conversion (15)
+  { id:'length-conv', name:'Length Converter', cat:'Conversion', mode:'conv', convType:'length', desc:'Convert meters, km, cm, mm, ft, in, miles.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'weight-conv', name:'Weight Converter', cat:'Conversion', mode:'conv', convType:'weight', desc:'Convert kg, g, lb, oz.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'height-conv', name:'Height Converter', cat:'Conversion', mode:'conv', convType:'length', desc:'Convert cm, m, ft, in.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'temp-conv', name:'Temperature Converter', cat:'Conversion', mode:'temp', desc:'Convert Celsius, Fahrenheit, and Kelvin.', formula:'°F = (°C × 9/5) + 32 | K = °C + 273.15' },
+  { id:'speed-conv', name:'Speed Converter', cat:'Conversion', mode:'conv', convType:'speed', desc:'Convert km/h, m/s, mph.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'distance-conv', name:'Distance Converter', cat:'Conversion', mode:'conv', convType:'length', desc:'Convert km, miles, meters, feet.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'area-conv', name:'Area Converter', cat:'Conversion', mode:'conv', convType:'area', desc:'Convert sq m, sq ft, acre, hectare.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'volume-conv', name:'Volume Converter', cat:'Conversion', mode:'conv', convType:'volume', desc:'Convert litre, ml, gallon, cup.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'time-conv', name:'Time Converter', cat:'Conversion', mode:'conv', convType:'time', desc:'Convert sec, min, hour, day.', formula:'Value × (From Factor ÷ To Factor)' },
+  { id:'data-conv', name:'Data Storage Converter', cat:'Conversion', mode:'conv', convType:'data', desc:'Convert B, KB, MB, GB, TB (1024 base).', formula:'1 GB = 1024 MB' },
+  { id:'energy-conv', name:'Energy Converter', cat:'Conversion', mode:'conv', convType:'energy', desc:'Convert J, kJ, kcal, kWh.', formula:'1 kWh = 3,600,000 J' },
+  { id:'pressure-conv', name:'Pressure Converter', cat:'Conversion', mode:'conv', convType:'pressure', desc:'Convert Pa, kPa, bar, psi.', formula:'1 bar = 100 kPa ≈ 14.5 psi' },
+  { id:'power-conv', name:'Power Converter', cat:'Conversion', mode:'conv', convType:'power', desc:'Convert W, kW, hp.', formula:'1 hp ≈ 745.7 W' },
+  { id:'fuel-conv', name:'Fuel Economy Converter', cat:'Conversion', mode:'conv', convType:'fuel', desc:'Convert km/L and mpg.', formula:'1 mpg ≈ 0.425 km/L' },
+  { id:'currency-conv', name:'Currency Converter', cat:'Conversion', mode:'currency', desc:'Convert INR, USD, EUR, GBP, AED (offline ref).', formula:'Reference exchange rates.' },
+
+  // Education (10)
+  { id:'cgpa', name:'CGPA Calculator', cat:'Education', mode:'cgpa', desc:'Convert 10-point CGPA to Percentage.', formula:'Percentage = CGPA × 9.5' },
+  { id:'gpa', name:'GPA Calculator', cat:'Education', mode:'cgpa', desc:'Convert percentage/CGPA to approx 4.0 GPA.', formula:'GPA ≈ CGPA × 0.4' },
+  { id:'edu-percent', name:'Percentage Calculator', cat:'Education', mode:'marks', desc:'Calculate exam percentage from marks.', formula:'(Obtained / Total) × 100' },
+  { id:'marks', name:'Marks Calculator', cat:'Education', mode:'marks', desc:'Find percentage and letter grade.', formula:'(Obtained / Total) × 100' },
+  { id:'grade', name:'Grade Calculator', cat:'Education', mode:'marks', desc:'Check grade from marks obtained.', formula:'A+: 90+, A: 80+, B+: 70+, B: 60+' },
+  { id:'exam-score', name:'Exam Score Calculator', cat:'Education', mode:'marks', desc:'Compute exam percentage and grade.', formula:'(Obtained / Total) × 100' },
+  { id:'avg-marks', name:'Average Marks Calculator', cat:'Education', mode:'stats', desc:'Find average marks across subjects.', formula:'Sum of Marks / Subjects' },
+  { id:'attendance', name:'Attendance Calculator', cat:'Education', mode:'attendance', desc:'Check attendance % vs 75% target.', formula:'(Attended / Total) × 100' },
+  { id:'study-time', name:'Study Time Calculator', cat:'Education', mode:'study', desc:'Calculate total study hours across days.', formula:'Hours/Day × Days' },
+  { id:'school-age', name:'Age for School Admission', cat:'Education', mode:'age', desc:'Check child age for school admission.', formula:'Current Date − DOB' },
+
+  // Everyday (13)
+  { id:'tip', name:'Tip Calculator', cat:'Everyday', mode:'tip', desc:'Calculate tip, total bill, and per-person split.', formula:'Tip = Bill × Tip%' },
+  { id:'split-bill', name:'Split Bill Calculator', cat:'Everyday', mode:'tip', desc:'Split any restaurant bill equally.', formula:'Total Bill / People' },
+  { id:'electricity', name:'Electricity Bill Calculator', cat:'Everyday', mode:'electric', desc:'Estimate monthly electricity bill.', formula:'Bill = Units (kWh) × Rate' },
+  { id:'fuel-cost', name:'Fuel Cost Calculator', cat:'Everyday', mode:'fuelcost', desc:'Estimate road trip fuel expense.', formula:'(Distance / Mileage) × Fuel Price' },
+  { id:'everyday-discount', name:'Discount Calculator', cat:'Everyday', mode:'discount', desc:'Quick shopping sale price calculator.', formula:'Final = Price × (1 − Discount%)' },
+  { id:'everyday-tax', name:'Sales Tax Calculator', cat:'Everyday', mode:'gst', desc:'Add or remove tax from shopping bills.', formula:'Total = Price + Tax' },
+  { id:'shopping', name:'Shopping Calculator', cat:'Everyday', mode:'discount', desc:'Calculate final shopping bill after discount.', formula:'Price − Savings' },
+  { id:'cooking-conv', name:'Cooking Measurement Converter', cat:'Everyday', mode:'conv', convType:'volume', desc:'Convert cups, ml, and litres.', formula:'1 cup = 240 ml' },
+  { id:'paint', name:'Paint Calculator', cat:'Everyday', mode:'paint', desc:'Estimate litres of paint needed for walls.', formula:'Area / Coverage' },
+  { id:'concrete', name:'Concrete Calculator', cat:'Everyday', mode:'volume', desc:'Estimate concrete volume (L × W × H).', formula:'L × W × H' },
+  { id:'tile', name:'Tile Calculator', cat:'Everyday', mode:'tile', desc:'Estimate tiles needed (+10% wastage).', formula:'ceil((Room / Tile) × 1.1)' },
+  { id:'flooring', name:'Flooring Calculator', cat:'Everyday', mode:'area', desc:'Calculate room flooring area.', formula:'Length × Width' },
+  { id:'travel-cost', name:'Travel Cost Calculator', cat:'Everyday', mode:'fuelcost', desc:'Estimate trip fuel cost quickly.', formula:'(Distance / Mileage) × Fuel Price' }
+];
+
+const CONV = {
+  length: { m:1, km:1000, cm:0.01, mm:0.001, ft:0.3048, in:0.0254, mile:1609.344 },
+  weight: { kg:1, g:0.001, lb:0.45359237, oz:0.0283495 },
+  speed: { 'km/h':1, 'm/s':3.6, mph:1.609344 },
+  area: { 'sq m':1, 'sq ft':0.092903, acre:4046.86, hectare:10000 },
+  volume: { litre:1, ml:0.001, gallon:3.78541, cup:0.24 },
+  time: { sec:1, min:60, hour:3600, day:86400 },
+  data: { B:1, KB:1024, MB:1048576, GB:1073741824, TB:1099511627776 },
+  energy: { J:1, kJ:1000, kcal:4184, kWh:3600000 },
+  pressure: { Pa:1, kPa:1000, bar:100000, psi:6894.76 },
+  power: { W:1, kW:1000, hp:745.7 },
+  fuel: { 'km/L':1, mpg:0.425144 }
+};
+
+function updateFavBadge() {
+  const n = load(KEYS.FAVS, []).length;
+  const b = document.getElementById('favBadge');
+  if (!b) return;
+  b.textContent = n;
+  b.style.display = n > 0 ? 'flex' : 'none';
+}
+
+// Search
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+if (searchInput && searchResults) {
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { searchResults.classList.remove('open'); return; }
+    const hits = CALCULATORS.filter(c => c.name.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q)).slice(0, 14);
+    searchResults.innerHTML = hits.length
+      ? hits.map(c => `<button type="button" class="sr-btn" data-route="#/calc/${c.id}" onclick="window.nav('#/calc/${c.id}')"><span>${c.name}</span><span class="sr-cat">${c.cat}</span></button>`).join('')
+      : `<div style="padding:12px;font-size:13px;color:var(--muted);">No calculators found.</div>`;
+    searchResults.classList.add('open');
+  });
+}
+
+// Back to top
+window.addEventListener('scroll', () => {
+  const bt = document.getElementById('backTop');
+  if (bt) bt.classList.toggle('show', window.scrollY > 260);
+});
+
+// Basic/Scientific Widget
+function renderCalcWidget() {
+  return `
+  <div class="calc-widget">
+    <div class="calc-tabs">
+      <button type="button" class="calc-tab ${cMode==='basic'?'active':''}" onclick="window.setCMode('basic')">Basic</button>
+      <button type="button" class="calc-tab ${cMode==='sci'?'active':''}" onclick="window.setCMode('sci')">Scientific</button>
+    </div>
+    <div class="calc-box">
+      <div class="calc-screen">
+        <div class="calc-preview" id="cPrev">${cPrev}</div>
+        <div class="calc-display" id="cDisp">${cExpr}</div>
+      </div>
+      <div class="sci-row ${cMode==='sci'?'show':''}">
+        <button type="button" class="cbtn sci" onclick="window.cKey('sin(')">sin</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('cos(')">cos</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('tan(')">tan</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('sqrt(')">&#8730;</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('pi')">&#960;</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('log(')">log</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('ln(')">ln</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('(')">(</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey(')')">)</button>
+        <button type="button" class="cbtn sci" onclick="window.cKey('^')">x&#696;</button>
+      </div>
+      <div class="calc-grid">
+        <button type="button" class="cbtn num" onclick="window.cKey('7')">7</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('8')">8</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('9')">9</button>
+        <button type="button" class="cbtn" onclick="window.cKey('+')">+</button>
+        <button type="button" class="cbtn" onclick="window.cKey('back')">Back</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('4')">4</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('5')">5</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('6')">6</button>
+        <button type="button" class="cbtn" onclick="window.cKey('-')">−</button>
+        <button type="button" class="cbtn" onclick="window.cKey('ans')">Ans</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('1')">1</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('2')">2</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('3')">3</button>
+        <button type="button" class="cbtn" onclick="window.cKey('*')">×</button>
+        <button type="button" class="cbtn" onclick="window.cKey('m+')">M+</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('0')">0</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('.')">.</button>
+        <button type="button" class="cbtn" onclick="window.cKey('e')">EXP</button>
+        <button type="button" class="cbtn" onclick="window.cKey('/')">÷</button>
+        <button type="button" class="cbtn" onclick="window.cKey('m-')">M−</button>
+        <button type="button" class="cbtn" onclick="window.cKey('neg')">±</button>
+        <button type="button" class="cbtn" onclick="window.cKey('rnd')">RND</button>
+        <button type="button" class="cbtn num" onclick="window.cKey('ac')">AC</button>
+        <button type="button" class="cbtn eq" onclick="window.cKey('=')">=</button>
+        <button type="button" class="cbtn" onclick="window.cKey('mr')">MR</button>
+      </div>
+    </div>
+  </div>`;
+}
+window.setCMode = (m) => { cMode = m; renderRoute(); };
+window.setFilter = (f) => { activeFilter = f; renderRoute(); };
+window.cKey = (k) => {
+  const d = document.getElementById('cDisp'), p = document.getElementById('cPrev');
+  if (!d) return;
+  if (k === 'ac') { cExpr = '0'; cPrev = ''; }
+  else if (k === 'back') { cExpr = cExpr.length > 1 ? cExpr.slice(0, -1) : '0'; }
+  else if (k === 'ans') { cExpr = cExpr === '0' ? String(cAns) : cExpr + cAns; }
+  else if (k === 'rnd') { cExpr = String(Number(Math.random().toFixed(6))); }
+  else if (k === 'neg') { cExpr = cExpr.startsWith('-') ? cExpr.slice(1) : (cExpr === '0' ? '0' : '-' + cExpr); }
+  else if (k === 'm+') { cMem += parseFloat(cExpr) || 0; cPrev = 'M = ' + cMem; toast('Added to Memory'); }
+  else if (k === 'm-') { cMem -= parseFloat(cExpr) || 0; cPrev = 'M = ' + cMem; toast('Subtracted from Memory'); }
+  else if (k === 'mr') { cExpr = String(cMem); }
+  else if (k === 'pi') { cExpr = cExpr === '0' ? 'Math.PI' : cExpr + 'Math.PI'; }
+  else if (k === '=') {
+    try {
+      cPrev = cExpr + ' =';
+      const s = cExpr
+        .replace(/sin\(/g, 'Math.sin(Math.PI/180*')
+        .replace(/cos\(/g, 'Math.cos(Math.PI/180*')
+        .replace(/tan\(/g, 'Math.tan(Math.PI/180*')
+        .replace(/sqrt\(/g, 'Math.sqrt(')
+        .replace(/log\(/g, 'Math.log10(')
+        .replace(/ln\(/g, 'Math.log(')
+        .replace(/\^/g, '**');
+      const val = Function('"use strict";return (' + s + ')')();
+      if (!isFinite(val)) throw new Error();
+      cAns = Number(val.toFixed(8));
+      cExpr = String(cAns);
+    } catch { cExpr = 'Error'; }
+  } else {
+    cExpr = (cExpr === '0' || cExpr === 'Error') ? k : cExpr + k;
+  }
+  d.textContent = cExpr.replace(/Math\.PI/g, 'π');
+  if (p) p.textContent = cPrev.replace(/Math\.PI/g, 'π');
+};
+
+document.addEventListener('keydown', e => {
+  if (currentRoute !== '#/home') return;
+  if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+  if (/^[0-9+\-*/.()]$/.test(e.key)) window.cKey(e.key);
+  else if (e.key === 'Enter') { e.preventDefault(); window.cKey('='); }
+  else if (e.key === 'Backspace') window.cKey('back');
+  else if (e.key === 'Escape') window.cKey('ac');
+});
+
+function toolForm(c) {
+  const num = (id, label, val) => `<div class="field"><label>${label}</label><input type="number" step="any" id="${id}" value="${val}"></div>`;
+  const txt = (id, label, val) => `<div class="field"><label>${label}</label><input type="text" id="${id}" value="${val}"></div>`;
+  const dt = (id, label, val) => `<div class="field"><label>${label}</label><input type="date" id="${id}" value="${val}"></div>`;
+  switch (c.mode) {
+    case 'emi': return num('f1','Principal Amount (₹)',500000) + num('f2','Annual Interest Rate (%)',9) + num('f3','Tenure (Years)',5);
+    case 'si': return num('f1','Principal (₹)',10000) + num('f2','Annual Rate (%)',8) + num('f3','Time (Years)',3);
+    case 'ci': return num('f1','Principal (₹)',100000) + num('f2','Annual Rate (%)',8) + num('f3','Years',5);
+    case 'sip': return num('f1','Monthly Investment (₹)',5000) + num('f2','Expected Return (%/yr)',12) + num('f3','Years',10);
+    case 'gst': return num('f1','Amount (₹)',10000) + num('f2','Tax / GST Rate (%)',18) + `<div class="field"><label>Mode</label><select id="f3"><option value="add">Exclusive (Add GST)</option><option value="rem">Inclusive (Remove GST)</option></select></div>`;
+    case 'tax': return num('f1','Annual Taxable Income (₹)',1200000);
+    case 'salary': return num('f1','Annual CTC (₹)',900000);
+    case 'rate': return num('f1','Principal (₹)',10000) + num('f2','Simple Interest (₹)',2400) + num('f3','Time (Years)',3);
+    case 'networth': return num('f1','Total Assets (₹)',1500000) + num('f2','Total Liabilities (₹)',400000);
+    case 'currency': return num('f1','Amount',100) + `<div class="field"><label>From</label><select id="f2"><option>USD</option><option>INR</option><option>EUR</option><option>GBP</option><option>AED</option></select></div><div class="field"><label>To</label><select id="f3"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option></select></div>`;
+    case 'margin': return num('f1','Cost Price (₹)',500) + num('f2','Selling Price (₹)',750);
+    case 'discount': return num('f1','Original Price (₹)',2000) + num('f2','Discount (%)',20);
+    case 'breakeven': return num('f1','Fixed Costs (₹)',50000) + num('f2','Selling Price / Unit (₹)',500) + num('f3','Variable Cost / Unit (₹)',300);
+    case 'expr': return txt('f1','Expression','(12+8)*3');
+    case 'fraction': return num('f1','Numerator 1',1) + num('f2','Denominator 1',2) + num('f3','Numerator 2',1) + num('f4','Denominator 2',3) + `<div class="field"><label>Operation</label><select id="f5"><option value="+">+</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select></div>`;
+    case 'percent': return num('f1','Percentage (%)',15) + num('f2','Of Number',200);
+    case 'random': return num('f1','Minimum',1) + num('f2','Maximum',100);
+    case 'triangle': return num('f1','Base',10) + num('f2','Height',6);
+    case 'stats': return txt('f1','Numbers (comma separated)','10, 20, 30, 40, 50');
+    case 'ratio': return num('f1','Value A',12) + num('f2','Value B',18);
+    case 'proportion': return num('f1','A',2) + num('f2','B',3) + num('f3','C',6);
+    case 'lcm': case 'gcd': return num('f1','Number A',12) + num('f2','Number B',18);
+    case 'prime': return num('f1','Integer',29);
+    case 'sqrt': case 'cbrt': case 'log': case 'fact': return num('f1','Number',c.mode==='fact'?5:16);
+    case 'pow': return num('f1','Base',2) + num('f2','Exponent',8);
+    case 'linear': return num('f1','a',2) + num('f2','b',4) + num('f3','c',10);
+    case 'quad': return num('f1','a',1) + num('f2','b',-5) + num('f3','c',6);
+    case 'matrix': return num('f1','a',4) + num('f2','b',3) + num('f3','c',2) + num('f4','d',1);
+    case 'prob': return num('f1','Favorable Outcomes',1) + num('f2','Total Outcomes',6);
+    case 'perm': case 'comb': return num('f1','n',5) + num('f2','r',2);
+    case 'area': return num('f1','Length',12) + num('f2','Width',10);
+    case 'volume': case 'surfarea': return num('f1','Length',5) + num('f2','Width',4) + num('f3','Height',3);
+    case 'round': return num('f1','Number',3.14159) + num('f2','Decimal Places',2);
+    case 'seq': return num('f1','First Term (a)',2) + num('f2','Difference (d)',3) + num('f3','Terms (n)',6);
+    case 'bmi': return num('f1','Weight (kg)',68) + num('f2','Height (cm)',172);
+    case 'bmr': return num('f1','Weight (kg)',70) + num('f2','Height (cm)',175) + num('f3','Age (years)',24) + `<div class="field"><label>Gender</label><select id="f4"><option value="m">Male</option><option value="f">Female</option></select></div>`;
+    case 'idealwt': return num('f1','Height (cm)',175);
+    case 'water': case 'protein': return num('f1','Body Weight (kg)',70);
+    case 'pregnancy': return dt('f1','Last Menstrual Period (LMP)','2026-06-01');
+    case 'sleep': return `<div class="field"><label>Bedtime</label><input type="time" id="f1" value="23:00"></div>`;
+    case 'pace': return num('f1','Distance (km)',5) + num('f2','Time (minutes)',30);
+    case 'age': return dt('f1','Date of Birth','2000-01-01');
+    case 'dateadd': return dt('f1','Start Date','2026-12-20') + num('f2','Days to Add/Subtract',30);
+    case 'datediff': case 'busdays': return dt('f1','Start Date','2026-12-01') + dt('f2','End Date','2026-12-31');
+    case 'timediff': return `<div class="field"><label>Start Time</label><input type="time" id="f1" value="09:00"></div><div class="field"><label>End Time</label><input type="time" id="f2" value="17:30"></div>`;
+    case 'countdown': return dt('f1','Target Date','2027-01-01');
+    case 'weeknum': return dt('f1','Date','2026-12-20');
+    case 'conv': {
+      const units = Object.keys(CONV[c.convType] || CONV.length);
+      const opts = units.map(u => `<option value="${u}">${u}</option>`).join('');
+      return num('f1','Value',1) + `<div class="field"><label>From</label><select id="f2">${opts}</select></div><div class="field"><label>To</label><select id="f3">${opts}</select></div>`;
+    }
+    case 'temp': return num('f1','Temperature',100) + `<div class="field"><label>From</label><select id="f2"><option>C</option><option>F</option><option>K</option></select></div><div class="field"><label>To</label><select id="f3"><option>F</option><option>C</option><option>K</option></select></div>`;
+    case 'cgpa': return num('f1','CGPA (out of 10)',8.5);
+    case 'marks': return num('f1','Obtained Marks',425) + num('f2','Total Marks',500);
+    case 'attendance': return num('f1','Classes Attended',36) + num('f2','Total Classes',45);
+    case 'study': return num('f1','Hours per Day',4) + num('f2','Days',30);
+    case 'tip': return num('f1','Bill Amount (₹)',1200) + num('f2','Tip (%)',10) + num('f3','People',2);
+    case 'electric': return num('f1','Units (kWh)',250) + num('f2','Rate per Unit (₹)',7);
+    case 'fuelcost': return num('f1','Distance (km)',300) + num('f2','Mileage (km/L)',18) + num('f3','Fuel Price (₹/L)',96);
+    case 'paint': return num('f1','Wall Area (sq ft)',500) + num('f2','Coverage (sq ft/L)',100);
+    case 'tile': return num('f1','Room Area (sq ft)',200) + num('f2','One Tile Area (sq ft)',4);
+    default: return txt('f1','Value','10');
+  }
+}
+
+window.runCalc = (id, saveHist = true) => {
+  const c = CALCULATORS.find(x => x.id === id);
+  const v = k => document.getElementById(k)?.value ?? '';
+  const n = k => parseFloat(v(k));
+  const errEl = document.getElementById('errBox');
+  const resEl = document.getElementById('resBox');
+  if (!c || !resEl || !errEl) return;
+  errEl.style.display = 'none';
+  try {
+    let primary = '', details = [];
+    switch (c.mode) {
+      case 'emi': {
+        const P = n('f1'), R = n('f2') / 1200, N = n('f3') * 12;
+        if (!P || P <= 0 || !N || N <= 0) throw 'Enter positive loan amount and tenure.';
+        const emi = R === 0 ? P / N : P * R * Math.pow(1 + R, N) / (Math.pow(1 + R, N) - 1);
+        const tot = emi * N;
+        primary = inr(emi) + ' / mo';
+        details = [['Principal', inr(P)], ['Total Interest', inr(tot - P)], ['Total Payment', inr(tot)]];
+        break;
+      }
+      case 'si': {
+        const P = n('f1'), R = n('f2'), T = n('f3'), si = P * R * T / 100;
+        primary = inr(si);
+        details = [['Total Amount', inr(P + si)], ['Principal', inr(P)]];
+        break;
+      }
+      case 'ci': {
+        const P = n('f1'), R = n('f2') / 100, T = n('f3'), A = P * Math.pow(1 + R, T);
+        primary = inr(A);
+        details = [['Principal', inr(P)], ['Interest Earned', inr(A - P)]];
+        break;
+      }
+      case 'sip': {
+        const P = n('f1'), r = n('f2') / 1200, m = n('f3') * 12;
+        const fv = r === 0 ? P * m : P * ((Math.pow(1 + r, m) - 1) / r) * (1 + r);
+        primary = inr(fv);
+        details = [['Invested', inr(P * m)], ['Est. Returns', inr(fv - P * m)]];
+        break;
+      }
+      case 'gst': {
+        const a = n('f1'), r = n('f2'), mode = v('f3');
+        if (mode === 'add') {
+          const g = a * r / 100;
+          primary = inr(a + g);
+          details = [['Base Price', inr(a)], ['Total GST', inr(g)], ['CGST / SGST each', inr(g / 2)]];
+        } else {
+          const base = a / (1 + r / 100), g = a - base;
+          primary = inr(base);
+          details = [['Gross Amount', inr(a)], ['GST Included', inr(g)], ['CGST / SGST each', inr(g / 2)]];
+        }
+        break;
+      }
+      case 'tax': {
+        const x = Math.max(0, n('f1'));
+        let tax = 0;
+        if (x > 1500000) tax = (x - 1500000) * 0.30 + 150000;
+        else if (x > 1200000) tax = (x - 1200000) * 0.20 + 90000;
+        else if (x > 1000000) tax = (x - 1000000) * 0.15 + 60000;
+        else if (x > 700000) tax = (x - 700000) * 0.10 + 30000;
+        else if (x > 300000) tax = (x - 300000) * 0.05;
+        if (x <= 700000) tax = 0;
+        const cess = tax * 0.04, total = tax + cess;
+        primary = inr(total);
+        details = [['Base Tax', inr(tax)], ['4% Cess', inr(cess)], ['Est. Monthly', inr(total / 12)]];
+        break;
+      }
+      case 'salary': { const ctc = n('f1'); primary = inr(ctc / 12) + ' / mo'; details = [['Weekly', inr(ctc / 52)], ['Daily', inr(ctc / 365)]]; break; }
+      case 'rate': primary = fmt((n('f2') * 100) / (n('f1') * n('f3'))) + '% / yr'; break;
+      case 'networth': primary = inr(n('f1') - n('f2')); details = [['Assets', inr(n('f1'))], ['Liabilities', inr(n('f2'))]]; break;
+      case 'currency': {
+        const rates = { USD:1, INR:84.5, EUR:0.92, GBP:0.79, AED:3.67 };
+        const res = (n('f1') / rates[v('f2')]) * rates[v('f3')];
+        primary = `${fmt(res)} ${v('f3')}`;
+        details = [['Input', `${fmt(n('f1'))} ${v('f2')}`], ['Note', 'Offline reference rate']];
+        break;
+      }
+      case 'margin': { const p = n('f2') - n('f1'); primary = `${fmt((p / n('f2')) * 100)}% Margin`; details = [['Profit', inr(p)], ['Markup %', `${fmt((p / n('f1')) * 100)}%`]]; break; }
+      case 'discount': { const s = n('f1') * n('f2') / 100; primary = inr(n('f1') - s); details = [['You Save', inr(s)], ['Original Price', inr(n('f1'))]]; break; }
+      case 'breakeven': {
+        const diff = n('f2') - n('f3');
+        if (diff <= 0) throw 'Selling price must exceed variable cost.';
+        const u = Math.ceil(n('f1') / diff);
+        primary = `${fmt(u, 0)} Units`;
+        details = [['Break-Even Revenue', inr(u * n('f2'))]];
+        break;
+      }
+      case 'expr': primary = fmt(Function('"use strict";return (' + v('f1') + ')')(), 6); break;
+      case 'fraction': {
+        const a=n('f1'), b=n('f2'), cc=n('f3'), d=n('f4'), op=v('f5');
+        if (b===0||d===0) throw 'Denominator cannot be zero.';
+        let num=0, den=1;
+        if (op==='+'){num=a*d+cc*b;den=b*d;} else if (op==='-'){num=a*d-cc*b;den=b*d;}
+        else if (op==='*'){num=a*cc;den=b*d;} else {num=a*d;den=b*cc;}
+        const g = gcd(num, den);
+        primary = `${num/g} / ${den/g}`;
+        details = [['Decimal', fmt(num/den, 6)]];
+        break;
+      }
+      case 'percent': primary = fmt((n('f1') / 100) * n('f2'), 4); break;
+      case 'random': { const mn = Math.ceil(n('f1')), mx = Math.floor(n('f2')); primary = String(Math.floor(Math.random() * (mx - mn + 1)) + mn); break; }
+      case 'triangle': primary = fmt(0.5 * n('f1') * n('f2'), 4) + ' sq units'; break;
+      case 'stats': {
+        const arr = v('f1').split(/[,\s]+/).map(Number).filter(x => !isNaN(x));
+        if (!arr.length) throw 'Enter comma-separated numbers.';
+        const sum = arr.reduce((a, b) => a + b, 0), mean = sum / arr.length;
+        const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) ** 2, 0) / arr.length);
+        primary = 'Mean: ' + fmt(mean, 4);
+        details = [['Count', arr.length], ['Sum', fmt(sum)], ['Std Dev', fmt(sd, 4)], ['Min / Max', `${Math.min(...arr)} / ${Math.max(...arr)}`]];
+        break;
+      }
+      case 'ratio': { const g = gcd(n('f1'), n('f2')); primary = `${n('f1')/g} : ${n('f2')/g}`; break; }
+      case 'proportion': primary = 'X = ' + fmt(n('f2') * n('f3') / n('f1'), 4); break;
+      case 'gcd': primary = String(gcd(n('f1'), n('f2'))); break;
+      case 'lcm': primary = String(Math.abs(n('f1') * n('f2')) / gcd(n('f1'), n('f2'))); break;
+      case 'prime': {
+        const x = Math.floor(n('f1')); let pr = x > 1;
+        for (let i = 2; i <= Math.sqrt(x); i++) if (x % i === 0) { pr = false; break; }
+        primary = `${x} is ${pr ? 'PRIME' : 'NOT Prime'}`;
+        break;
+      }
+      case 'sqrt': if (n('f1') < 0) throw 'Enter non-negative number.'; primary = fmt(Math.sqrt(n('f1')), 6); break;
+      case 'cbrt': primary = fmt(Math.cbrt(n('f1')), 6); break;
+      case 'pow': primary = fmt(Math.pow(n('f1'), n('f2')), 6); break;
+      case 'log': if (n('f1') <= 0) throw 'Number must be > 0.'; primary = 'log₁₀: ' + fmt(Math.log10(n('f1')), 6); details = [['ln(x)', fmt(Math.log(n('f1')), 6)]]; break;
+      case 'linear': primary = 'x = ' + fmt((n('f3') - n('f2')) / n('f1'), 4); break;
+      case 'quad': {
+        const a=n('f1'), b=n('f2'), cc=n('f3'), D=b*b-4*a*cc;
+        primary = D < 0 ? 'No real roots' : `x₁=${fmt((-b+Math.sqrt(D))/(2*a),4)}, x₂=${fmt((-b-Math.sqrt(D))/(2*a),4)}`;
+        details = [['Discriminant', fmt(D)]];
+        break;
+      }
+      case 'matrix': primary = 'det = ' + fmt(n('f1')*n('f4') - n('f2')*n('f3')); break;
+      case 'prob': { const p = n('f1') / n('f2'); primary = fmt(p * 100) + '%'; details = [['Decimal', fmt(p, 4)]]; break; }
+      case 'perm': primary = fmt(fact(n('f1')) / fact(n('f1') - n('f2')), 0); break;
+      case 'comb': primary = fmt(fact(n('f1')) / (fact(n('f2')) * fact(n('f1') - n('f2'))), 0); break;
+      case 'area': primary = fmt(n('f1') * n('f2')) + ' sq units'; break;
+      case 'volume': primary = fmt(n('f1') * n('f2') * n('f3')) + ' cu units'; break;
+      case 'surfarea': { const l=n('f1'), w=n('f2'), h=n('f3'); primary = fmt(2*(l*w+w*h+h*l)) + ' sq units'; break; }
+      case 'round': primary = n('f1').toFixed(Math.max(0, Math.min(10, parseInt(n('f2')) || 0))); break;
+      case 'fact': primary = fmt(fact(n('f1')), 0); break;
+      case 'seq': {
+        const a=n('f1'), d=n('f2'), cnt=Math.min(40, Math.max(1, Math.floor(n('f3'))));
+        const s = []; for (let i=0;i<cnt;i++) s.push(a + i*d);
+        primary = s.join(', ');
+        break;
+      }
+      case 'bmi': {
+        const bmi = n('f1') / ((n('f2') / 100) ** 2);
+        const cat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal weight' : bmi < 30 ? 'Overweight' : 'Obese';
+        primary = `${fmt(bmi)} (${cat})`;
+        break;
+      }
+      case 'bmr': {
+        const bmr = 10*n('f1') + 6.25*n('f2') - 5*n('f3') + (v('f4')==='m'?5:-161);
+        primary = `${fmt(bmr, 0)} kcal / day (BMR)`;
+        details = [['Lightly Active TDEE', `${fmt(bmr*1.375, 0)} kcal`], ['Moderately Active', `${fmt(bmr*1.55, 0)} kcal`]];
+        break;
+      }
+      case 'idealwt': { const h = n('f1') / 100; primary = `${fmt(18.5*h*h,1)} kg – ${fmt(24.9*h*h,1)} kg`; break; }
+      case 'water': primary = `${fmt(n('f1') * 0.033)} Litres / day`; break;
+      case 'protein': primary = `${fmt(n('f1')*0.8,0)}g – ${fmt(n('f1')*1.6,0)}g / day`; break;
+      case 'pregnancy': { const d = new Date(v('f1')); d.setDate(d.getDate() + 280); primary = d.toDateString(); break; }
+      case 'sleep': {
+        const [hh, mm] = v('f1').split(':').map(Number);
+        const base = new Date(2026, 0, 1, hh, mm);
+        primary = [4,5,6].map(cy => new Date(base.getTime() + cy*90*60000).toTimeString().slice(0,5)).join(' / ');
+        details = [['Cycles shown', '4 (6h), 5 (7.5h), 6 (9h)']];
+        break;
+      }
+      case 'pace': primary = `${fmt(n('f2') / n('f1'))} min / km`; break;
+      case 'age': {
+        const dob = new Date(v('f1')), now = new Date();
+        let y = now.getFullYear() - dob.getFullYear(), m = now.getMonth() - dob.getMonth(), d = now.getDate() - dob.getDate();
+        if (d < 0) { m--; d += 30; } if (m < 0) { y--; m += 12; }
+        primary = `${y} yrs, ${m} mos, ${d} days`;
+        break;
+      }
+      case 'dateadd': { const d = new Date(v('f1')); d.setDate(d.getDate() + parseInt(n('f2'))); primary = d.toDateString(); break; }
+      case 'datediff': primary = `${Math.round(Math.abs(new Date(v('f2')) - new Date(v('f1'))) / 86400000)} Days`; break;
+      case 'busdays': {
+        let d1 = new Date(v('f1')), d2 = new Date(v('f2')), cnt = 0;
+        if (d1 > d2) [d1, d2] = [d2, d1];
+        for (let d = new Date(d1); d <= d2; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) cnt++;
+        primary = `${cnt} Business Days`;
+        break;
+      }
+      case 'timediff': {
+        const [h1, m1] = v('f1').split(':').map(Number), [h2, m2] = v('f2').split(':').map(Number);
+        let mins = (h2*60+m2) - (h1*60+m1); if (mins < 0) mins += 1440;
+        primary = `${Math.floor(mins/60)}h ${mins%60}m`;
+        break;
+      }
+      case 'countdown': primary = `${Math.ceil((new Date(v('f1')) - new Date()) / 86400000)} Days Remaining`; break;
+      case 'weeknum': {
+        const d = new Date(v('f1')), start = new Date(d.getFullYear(), 0, 1);
+        primary = `Week ${Math.ceil((((d - start) / 86400000) + start.getDay() + 1) / 7)}`;
+        break;
+      }
+      case 'conv': {
+        const t = CONV[c.convType] || CONV.length;
+        primary = `${fmt(n('f1') * t[v('f2')] / t[v('f3')], 6)} ${v('f3')}`;
+        break;
+      }
+      case 'temp': {
+        const t = n('f1'), f = v('f2'), to = v('f3');
+        const C = f==='C'?t : f==='F'?(t-32)*5/9 : t-273.15;
+        const out = to==='C'?C : to==='F'?C*9/5+32 : C+273.15;
+        primary = `${fmt(out)} °${to}`;
+        break;
+      }
+      case 'cgpa': primary = `${fmt(n('f1') * 9.5)}%`; details = [['Approx. 4.0 GPA', fmt(n('f1') * 0.4)]]; break;
+      case 'marks': {
+        const pct = n('f1') / n('f2') * 100;
+        const g = pct>=90?'A+':pct>=80?'A':pct>=70?'B+':pct>=60?'B':pct>=50?'C':'D';
+        primary = `${fmt(pct)}% (Grade ${g})`;
+        break;
+      }
+      case 'attendance': {
+        const pct = n('f1') / n('f2') * 100;
+        primary = `${fmt(pct)}%`;
+        details = [['Status', pct >= 75 ? 'Safe (≥75%)' : 'Below 75%']];
+        break;
+      }
+      case 'study': primary = `${fmt(n('f1') * n('f2'), 1)} Total Hours`; break;
+      case 'tip': {
+        const bill = n('f1'), tip = bill * n('f2') / 100, ppl = Math.max(1, n('f3'));
+        primary = `${inr((bill + tip) / ppl)} / person`;
+        details = [['Tip', inr(tip)], ['Total Bill', inr(bill + tip)]];
+        break;
+      }
+      case 'electric': primary = inr(n('f1') * n('f2')); break;
+      case 'fuelcost': { const l = n('f1') / n('f2'); primary = inr(l * n('f3')); details = [['Fuel Needed', `${fmt(l)} L`]]; break; }
+      case 'paint': primary = `${fmt(n('f1') / n('f2'))} Litres (1 coat)`; break;
+      case 'tile': primary = `${Math.ceil((n('f1') / n('f2')) * 1.1)} Tiles`; details = [['Buffer', 'Includes 10% wastage']]; break;
+      default: primary = v('f1');
+    }
+    lastResultText = `${c.name}: ${primary}`;
+    resEl.innerHTML = `<div class="res-primary">${primary}</div>` +
+      (details.length ? `<div class="res-details">${details.map(([k, val]) => `<div class="res-item"><span>${k}</span><strong>${val}</strong></div>`).join('')}</div>` : '');
+    resEl.classList.add('show');
+    if (saveHist) {
+      const h = load(KEYS.HIST, []);
+      h.unshift({ id: c.id, name: c.name, summary: primary, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
+      save(KEYS.HIST, h.slice(0, 35));
+      toast('Calculated!');
+    }
+  } catch (e) {
+    errEl.textContent = typeof e === 'string' ? e : 'Please check your input values.';
+    errEl.style.display = 'block';
+  }
+};
+
+window.toggleFav = (id) => {
+  let favs = load(KEYS.FAVS, []);
+  if (favs.includes(id)) { favs = favs.filter(x => x !== id); toast('Removed from Favorites'); }
+  else { favs.unshift(id); toast('Saved to Favorites'); }
+  save(KEYS.FAVS, favs);
+  updateFavBadge();
+  renderRoute();
+};
+
+function renderRoute() {
+  const app = document.getElementById('app');
+  if (!app) return;
+
+  if (currentRoute === '#/home') {
+    const popular = ['emi','sip','gst','income-tax','bmi','age','percentage','cgpa'].map(id => CALCULATORS.find(c => c.id === id)).filter(Boolean);
+    const recent = load(KEYS.RECENT, []).map(id => CALCULATORS.find(c => c.id === id)).filter(Boolean);
+    const shownCats = activeFilter === 'all' ? CATEGORIES : CATEGORIES.filter(x => x.id === activeFilter);
+
+    app.innerHTML = `
+      ${renderCalcWidget()}
+      <div class="pills">
+        <button type="button" class="pill ${activeFilter==='all'?'active':''}" onclick="window.setFilter('all')">All (${CALCULATORS.length})</button>
+        ${CATEGORIES.map(c => `<button type="button" class="pill ${activeFilter===c.id?'active':''}" onclick="window.setFilter('${c.id}')">${c.name}</button>`).join('')}
+      </div>
+      <div class="quick-panel">
+        <h2 class="quick-title">Popular Calculators</h2>
+        <div class="chip-list">${popular.map(c => `<button type="button" class="chip" data-route="#/calc/${c.id}" onclick="window.nav('#/calc/${c.id}')">${c.name}</button>`).join('')}</div>
+      </div>
+      ${recent.length ? `<div class="quick-panel"><h2 class="quick-title">Recently Used</h2><div class="chip-list">${recent.map(c => `<button type="button" class="chip" data-route="#/calc/${c.id}" onclick="window.nav('#/calc/${c.id}')">${c.name}</button>`).join('')}</div></div>` : ''}
+      <h1 class="home-heading">Free Online Calculators</h1>
+      ${shownCats.map(cat => {
+        const list = CALCULATORS.filter(c => c.cat === cat.id);
+        return `<section class="cat-card">
+          <button type="button" class="cat-head-btn" data-route="#/cat/${cat.id}" onclick="window.nav('#/cat/${cat.id}')"><span>${cat.name}</span><span class="cat-count">${list.length} tools</span></button>
+          <div class="cat-grid">${list.map(c => `<button type="button" class="calc-item" data-route="#/calc/${c.id}" onclick="window.nav('#/calc/${c.id}')">${c.name}</button>`).join('')}</div>
+        </section>`;
+      }).join('')}`;
+    return;
+  }
+
+  if (currentRoute.startsWith('#/cat/')) {
+    const cid = currentRoute.replace('#/cat/', '');
+    const cat = CATEGORIES.find(x => x.id === cid) || CATEGORIES[0];
+    const list = CALCULATORS.filter(c => c.cat === cat.id);
+    app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>${cat.name}</strong></div>
+      <section class="cat-card">
+        <div class="cat-head-btn"><span>${cat.name} Calculators</span><span class="cat-count">${list.length} tools</span></div>
+        <div class="cat-grid">${list.map(c => `<button type="button" class="calc-item" data-route="#/calc/${c.id}" onclick="window.nav('#/calc/${c.id}')">${c.name}</button>`).join('')}</div>
+      </section>`;
+    return;
+  }
+
+  if (currentRoute.startsWith('#/calc/')) {
+    const id = currentRoute.replace('#/calc/', '');
+    const c = CALCULATORS.find(x => x.id === id);
+    if (!c) { window.nav('#/home'); return; }
+    const rec = [c.id, ...load(KEYS.RECENT, []).filter(x => x !== c.id)].slice(0, 8);
+    save(KEYS.RECENT, rec);
+    const isFav = load(KEYS.FAVS, []).includes(c.id);
+    const related = CALCULATORS.filter(x => x.cat === c.cat && x.id !== c.id).slice(0, 8);
+    const hist = load(KEYS.HIST, []).slice(0, 6);
+
+    app.innerHTML = `
+      <div class="breadcrumb">
+        <button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo;
+        <button type="button" class="bc-btn" onclick="window.nav('#/cat/${c.cat}')">${c.cat}</button> &rsaquo;
+        <strong>${c.name}</strong>
+      </div>
+      <div class="tool-layout">
+        <div>
+          <div class="card">
+            <div class="tool-header">
+              <div>
+                <h1>${c.name}</h1>
+                <p class="tool-desc">${c.desc}</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-fav ${isFav?'saved':''}" onclick="window.toggleFav('${c.id}')">${isFav?'&#9733; Saved':'&#9734; Save'}</button>
+            </div>
+            <div class="form-grid">${toolForm(c)}</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="window.runCalc('${c.id}', true)">Calculate</button>
+              <button type="button" class="btn btn-secondary" onclick="window.nav('#/calc/${c.id}')">Reset</button>
+              <button type="button" class="btn btn-secondary" onclick="window.copyText(lastResultText)">Copy Result</button>
+            </div>
+            <div class="err-box" id="errBox"></div>
+            <div class="result-box" id="resBox"></div>
+            ${c.health ? `<div class="disclaimer"><strong>Health Disclaimer:</strong> Estimates are for informational purposes only and are not medical advice or diagnosis.</div>` : `<div class="disclaimer"><strong>Note:</strong> Results are estimates for informational purposes. Verify important financial or academic figures with a professional.</div>`}
+          </div>
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:16px;">Formula</h2>
+            <div class="formula-box">${c.formula}</div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3 style="margin:0 0 10px;font-size:15px;">Related ${c.cat} Tools</h3>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${related.map(r => `<button type="button" class="calc-item" onclick="window.nav('#/calc/${r.id}')">${r.name}</button>`).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;font-size:15px;">Recent History</h3>
+              <button type="button" class="btn btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="try{localStorage.removeItem('${KEYS.HIST}');}catch{}window.nav('#/calc/${c.id}')">Clear</button>
+            </div>
+            ${hist.length ? hist.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--surface-alt);font-size:13px;"><button type="button" style="background:none;border:none;padding:0;color:var(--link);font-weight:700;" onclick="window.nav('#/calc/${h.id}')">${h.name}</button><div>${h.summary}</div></div>`).join('') : `<div style="font-size:13px;color:var(--muted);">No history yet.</div>`}
+          </div>
+        </div>
+      </div>`;
+    window.runCalc(c.id, false);
+    return;
+  }
+
+  if (currentRoute.startsWith('#/page/')) {
+    const pg = currentRoute.replace('#/page/', '');
+    if (pg === 'favorites') {
+      const list = load(KEYS.FAVS, []).map(id => CALCULATORS.find(c => c.id === id)).filter(Boolean);
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>Favorites</strong></div>
+        <div class="card"><h1 style="margin-top:0;">Saved Favorites</h1>
+        ${list.length ? `<div class="cat-grid">${list.map(c => `<button type="button" class="calc-item" onclick="window.nav('#/calc/${c.id}')">${c.name}</button>`).join('')}</div>` : '<p>No favorites saved yet. Open any calculator and tap Save.</p>'}</div>`;
+    } else if (pg === 'history') {
+      const list = load(KEYS.HIST, []);
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>History</strong></div>
+        <div class="card"><h1 style="margin-top:0;">Calculation History</h1>
+        ${list.length ? `<button type="button" class="btn btn-secondary" onclick="try{localStorage.removeItem('${KEYS.HIST}');}catch{}window.nav('#/page/history')" style="margin-bottom:12px;">Clear All History</button>` + list.map(h => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><button type="button" style="background:none;border:none;padding:0;color:var(--link);font-weight:700;font-size:15px;" onclick="window.nav('#/calc/${h.id}')">${h.name}</button>: ${h.summary} <small style="color:var(--muted);float:right;">${h.time}</small></div>`).join('') : '<p>No calculation history yet.</p>'}</div>`;
+    } else if (pg === 'about') {
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>About Us</strong></div><div class="card"><h1>About Calculator.Ind</h1><p><strong>Calculator.Ind</strong> is a fast, mobile-friendly, dependency-free online calculator platform with 100+ tools spanning Finance, Math, Fitness &amp; Health, Date &amp; Time, Unit Conversions, Education, and Everyday life.</p></div>`;
+    } else if (pg === 'contact') {
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>Contact Us</strong></div><div class="card"><h1>Contact Us</h1><form onsubmit="event.preventDefault();this.reset();" style="max-width:460px;display:grid;gap:10px;"><div class="field"><label>Name</label><input required></div><div class="field"><label>Email</label><input type="email" required></div><div class="field"><label>Message</label><textarea rows="4" required></textarea></div><button type="submit" class="btn btn-primary" style="width:max-content;">Send Message</button></form></div>`;
+    } else if (pg === 'privacy') {
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>Privacy Policy</strong></div><div class="card"><h1>Privacy Policy</h1><p>All calculations on Calculator.Ind execute locally inside your browser. Your inputs are never uploaded to any server. Favorites, theme choice, and history are stored solely in your device's localStorage.</p></div>`;
+    } else if (pg === 'disclaimer') {
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>Disclaimer</strong></div><div class="card"><h1>Disclaimer</h1><p>All financial, tax, mathematical, and health results on Calculator.Ind are informational estimates only and do not constitute professional financial, legal, tax, or medical advice.</p></div>`;
+    } else if (pg === 'terms') {
+      app.innerHTML = `<div class="breadcrumb"><button type="button" class="bc-btn" onclick="window.nav('#/home')">Home</button> &rsaquo; <strong>Terms &amp; Conditions</strong></div><div class="card"><h1>Terms &amp; Conditions</h1><p>By using Calculator.Ind, you agree to verify critical financial, academic, or health calculations with a qualified professional.</p></div>`;
+    }
+  }
+}
+
+window.onload = function () {
+  if (load(KEYS.THEME, 'light') === 'dark') document.body.classList.add('dark');
+  updateFavBadge();
+  renderRoute();
+};
+</script>
+</body>
+</html>
